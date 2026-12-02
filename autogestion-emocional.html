@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#5B7FA6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Autogestión emocional">
+<title>Autogestión emocional</title>
+<style>
+:root{--bg:#f3f6fa;--ink:#2b3a4a;--mut:#7b8a9a;--card:#fff;--pri:#5B7FA6;--sec:#8E7CC3;--line:#e3eaf2}
+@media (prefers-color-scheme:dark){:root{--bg:#161c24;--ink:#e6edf5;--mut:#8fa0b2;--card:#202833;--line:#2c3643}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 18px;background:linear-gradient(135deg,#5B7FA6,#8E7CC3);color:#fff;border-radius:0 0 28px 28px}
+header h1{font-size:21px}header p{font-size:12px;opacity:.9;margin-top:3px}
+main{flex:1;padding:16px 14px 100px}
+.v{display:none}.v.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 12px rgba(40,60,90,.08)}
+.t{font-size:15px;font-weight:700;margin-bottom:4px}.m{font-size:12px;color:var(--mut);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.em{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;padding:10px 2px 8px;font:600 11px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.em span{font-size:26px}.em.on{background:var(--c);border-color:var(--c);color:#fff}
+.lab{font-size:13px;margin:14px 0 4px}
+input[type=range]{width:100%;accent-color:var(--pri)}
+textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:13px inherit;font-family:inherit;background:transparent;color:var(--ink);resize:none;margin-top:8px}
+.btn{width:100%;margin-top:10px;padding:13px;border:0;border-radius:13px;background:linear-gradient(135deg,#5B7FA6,#8E7CC3);color:#fff;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn2{flex:1;min-width:130px;padding:11px 8px;border-radius:12px;border:1.5px solid var(--pri);background:transparent;color:var(--pri);font:700 12px inherit;font-family:inherit;cursor:pointer}
+.sug{border-left:6px solid var(--c)}
+.tool{display:flex;gap:14px;align-items:center;cursor:pointer}
+.tool .ic{font-size:30px;width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--bg);flex-shrink:0}
+.back{background:none;border:0;color:var(--pri);font:700 14px inherit;font-family:inherit;margin-bottom:10px;cursor:pointer}
+.circ{width:130px;height:130px;border-radius:50%;margin:28px auto 22px;background:radial-gradient(circle at 35%25%,#a9c1de,#5B7FA6);box-shadow:0 0 40px rgba(91,127,166,.45);transform:scale(1)}
+.big{font-size:20px;font-weight:700;text-align:center;min-height:28px}
+.num{font-size:80px;font-weight:800;text-align:center;color:var(--pri);line-height:1}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pri)}
+.bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.bar b{display:block;height:100%;border-radius:5px}
+.ent{padding:10px 0;border-top:1px solid var(--line);font-size:13px}.ent small{color:var(--mut);display:block}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;padding:9px 2px 8px;border:0;background:none;color:var(--mut);font:600 11px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button span{font-size:22px}nav button.on{color:var(--pri)}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#2b3a4a;color:#fff;padding:9px 16px;border-radius:18px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}#toast.s{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>Autogestión emocional</h1><p>Entiende lo que sientes y cuídate en el momento</p></header>
+<main>
+<section class="v on" id="v-hoy"></section>
+<section class="v" id="v-calma"></section>
+<section class="v" id="v-hist"></section>
+<section class="v" id="v-plan"></section>
+</main>
+<nav>
+<button class="on" onclick="go('hoy')"><span>🌤️</span>Hoy</button>
+<button onclick="go('calma')"><span>🧘</span>Calma</button>
+<button onclick="go('hist')"><span>📊</span>Historial</button>
+<button onclick="go('plan')"><span>💛</span>Mi plan</button>
+</nav>
+</div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='autogestion_v1';
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.log))return r;}catch{}return{log:[],thoughts:[],plan:{senales:'',ayuda:'',personas:'',frase:''}};}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}}
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),2300);}
+
+const EM=[
+{id:'alegria',n:'Alegría',i:'😊',c:'#D9962B',s:null,tip:'Qué bien. Fíjate en qué la ha provocado para poder repetirlo.'},
+{id:'calma',n:'Calma',i:'😌',c:'#4E9E80',s:null,tip:'Disfruta este momento y anota qué te ha ayudado a llegar aquí.'},
+{id:'tristeza',n:'Tristeza',i:'😢',c:'#5B7FA6',s:'pensar',tip:'La tristeza pide ternura. Prueba a ponerle palabras a lo que piensas.'},
+{id:'rabia',n:'Rabia',i:'😠',c:'#D9644A',s:'respira',tip:'Antes de actuar, baja la activación del cuerpo con respiración lenta.'},
+{id:'miedo',n:'Ansiedad',i:'😰',c:'#8E7CC3',s:'ground',tip:'Vuelve al presente con tus sentidos: el ejercicio 5-4-3-2-1.'},
+{id:'culpa',n:'Culpa',i:'😔',c:'#B07A9A',s:'pensar',tip:'Revisa si ese pensamiento es un hecho o una exigencia. Reencuádralo.'},
+{id:'cansancio',n:'Cansancio',i:'🥱',c:'#7F90A2',s:'respira',tip:'Tu cuerpo pide pausa. Un minuto de respiración lenta ya cuenta.'},
+{id:'soledad',n:'Soledad',i:'🫂',c:'#C4814F',s:'plan',tip:'Mira tu plan y escribe a alguien de tu lista, aunque sea un mensaje corto.'}];
+const TL={respira:'🫁 Respirar',ground:'🖐️ Ejercicio 5-4-3-2-1',pensar:'💭 Reencuadrar',plan:'💛 Ver mi plan'};
+const getE=id=>EM.find(e=>e.id===id);
+
+let sel=null,inten=5,noteTxt='',done=null,tool=null,bRun=0,bOn=false,gi=0;
+
+function go(v){bRun++;bOn=false;if(v!=='calma')tool=null;
+  document.querySelectorAll('.v').forEach(x=>x.classList.remove('on'));$('v-'+v).classList.add('on');
+  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',['hoy','calma','hist','plan'][i]===v));
+  window.scrollTo(0,0);({hoy:vHoy,calma:vCalma,hist:vHist,plan:vPlan})[v]();}
+
+/* HOY */
+function vHoy(){
+  const hoy=S.log.filter(x=>x.d===ymd(new Date())).length;
+  const g=new Date().getHours(),sal=g<13?'Buenos días':g<20?'Buenas tardes':'Buenas noches';
+  let h=`<div class="card"><div class="t">${sal} 👋</div><div class="m">Ponerle nombre a lo que sientes ya ayuda a regularlo.${hoy?` Hoy has anotado ${hoy} ${hoy==1?'vez':'veces'}.`:''}</div></div>`;
+  h+=`<div class="card"><div class="t">¿Cómo te sientes ahora?</div><div class="grid">${EM.map(e=>`<button class="em${sel===e.id?' on':''}" style="--c:${e.c}" onclick="pick('${e.id}')"><span>${e.i}</span>${e.n}</button>`).join('')}</div>`;
+  if(sel)h+=`<div class="lab">Intensidad: <b id="iv">${inten}</b>/10</div><input type="range" min="1" max="10" value="${inten}" oninput="inten=+this.value;$('iv').textContent=inten"><textarea placeholder="¿Qué ha pasado? (opcional)" oninput="noteTxt=this.value">${esc(noteTxt)}</textarea><button class="btn" onclick="saveEm()">Guardar</button>`;
+  h+='</div>';
+  if(done){const e=getE(done);h+=`<div class="card sug" style="--c:${e.c}"><div class="t">${e.i} Anotado. Gracias por parar a mirarlo.</div><div class="m" style="font-size:13px;color:var(--ink)">${e.tip}</div><div class="row">${e.s?`<button class="btn2" onclick="openTool('${e.s}')">${TL[e.s]}</button>`:''}<button class="btn2" onclick="askAI('${e.id}')">🤖 Ayuda con IA</button></div></div>`;}
+  $('v-hoy').innerHTML=h;}
+function pick(id){sel=id;done=null;vHoy();}
+function saveEm(){const n=new Date();S.log.push({d:ymd(n),h:pad(n.getHours())+':'+pad(n.getMinutes()),e:sel,i:inten,n:noteTxt.trim()});save();done=sel;sel=null;inten=5;noteTxt='';vHoy();toast('Guardado 💙');}
+function openTool(s){if(s==='plan')return go('plan');go('calma');tool=s;vCalma();}
+
+/* CALMA */
+function vCalma(){
+  const el=$('v-calma');
+  if(!tool){el.innerHTML=`<div class="card"><div class="t">Herramientas para el momento</div><div class="m">Elige según lo que necesites ahora.</div></div>`+
+   [['respira','🫁','Respiración guiada','Círculo que te marca el ritmo: bajar rabia, nervios o cansancio'],['ground','🖐️','Ejercicio 5-4-3-2-1','Vuelve al presente con tus sentidos cuando la ansiedad sube'],['pensar','💭','Reencuadrar un pensamiento','Cambia el pensamiento que te hace daño por uno más justo']]
+   .map(t=>`<div class="card tool" onclick="tool='${t[0]}';vCalma()"><div class="ic">${t[1]}</div><div><div class="t">${t[2]}</div><div class="m">${t[3]}</div></div></div>`).join('');return;}
+  const back='<button class="back" onclick="bRun++;bOn=false;tool=null;vCalma()">← Volver</button>';
+  if(tool==='respira')el.innerHTML=back+`<div class="card"><div class="t">Respiración 4-6</div><div class="m">Inhala 4 segundos, exhala 6. Son 5 ciclos (unos 50 segundos). Sigue el círculo.</div><div class="circ" id="bc"></div><div class="big" id="bt">Pulsa para empezar</div><button class="btn" id="bg" onclick="toggleB()">Empezar</button></div>`;
+  if(tool==='ground')gstep(back);
+  if(tool==='pensar')el.innerHTML=back+`<div class="card"><div class="t">Reencuadrar un pensamiento</div><div class="m">Escribirlo te da distancia.</div><textarea id="p1" placeholder="1. ¿Qué situación ha pasado?"></textarea><textarea id="p2" placeholder="2. ¿Qué pensamiento te ha venido? (ej: «lo hago todo mal»)"></textarea><textarea id="p3" placeholder="3. ¿Qué le dirías a una amiga que piensa esto? ¿Qué alternativa más justa hay?"></textarea><button class="btn" onclick="saveTh()">Guardar</button><div class="row"><button class="btn2" onclick="askAI('pensar')">🤖 Ayuda con IA</button></div></div>`;
+}
+async function toggleB(){
+  if(bOn){bRun++;bOn=false;$('bt').textContent='Pulsa para empezar';$('bc').style.transform='scale(1)';$('bg').textContent='Empezar';return;}
+  const id=++bRun;bOn=true;const c=$('bc'),t=$('bt');$('bg').textContent='Parar';
+  for(let k=1;k<=5&&id===bRun;k++){
+    c.style.transition='transform 4s ease-in-out';c.style.transform='scale(1.45)';
+    for(let s=4;s>0&&id===bRun;s--){t.textContent='Inhala… '+s;await sl(1000);}
+    c.style.transition='transform 6s ease-in-out';c.style.transform='scale(1)';
+    for(let s=6;s>0&&id===bRun;s--){t.textContent='Exhala… '+s;await sl(1000);}
+  }
+  if(id===bRun){bOn=false;t.textContent='¡Bien hecho! 💙';$('bg').textContent='Repetir';}
+}
+const GR=[[5,'cosas que puedes VER','👀'],[4,'cosas que puedes TOCAR','✋'],[3,'sonidos que puedes OÍR','👂'],[2,'olores que puedes NOTAR','👃'],[1,'cosa que puedes SABOREAR, o una respiración profunda','👅']];
+function gstep(back){
+  back=back||'<button class="back" onclick="gi=0;tool=null;vCalma()">← Volver</button>';
+  const el=$('v-calma');
+  if(gi>=5){el.innerHTML=back+`<div class="card" style="text-align:center"><div style="font-size:54px">🌿</div><div class="t">Estás aquí, ahora</div><div class="m">Fíjate en cómo está tu cuerpo comparado con hace un minuto.</div><button class="btn" onclick="gi=0;gstep()">Repetir</button></div>`;return;}
+  const g=GR[gi];
+  el.innerHTML=back+`<div class="card" style="text-align:center"><div class="dots">${GR.map((_,i)=>`<i class="${i<=gi?'on':''}"></i>`).join('')}</div><div class="num">${g[0]}</div><div style="font-size:42px;margin:8px 0">${g[2]}</div><div class="big">${g[1]}</div><div class="m" style="margin-top:8px">Tómate tu tiempo. Nómbralas en voz baja o mentalmente.</div><button class="btn" onclick="gi++;gstep()">Siguiente →</button></div>`;}
+function saveTh(){const a=[$('p1').value,$('p2').value,$('p3').value];if(!a.some(x=>x.trim()))return toast('Escribe algo primero');S.thoughts.push({d:ymd(new Date()),a});save();toast('Guardado 💙');['p1','p2','p3'].forEach(i=>$(i).value='');}
+
+/* HISTORIAL */
+function vHist(){
+  const days=Array.from({length:14},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));return d;});
+  let bars='';
+  days.forEach((d,i)=>{const k=ymd(d),en=S.log.filter(x=>x.d===k),x=i*24+3;
+    if(en.length){const av=en.reduce((s,y)=>s+y.i,0)/en.length,h=Math.max(8,av*8),c=getE(en[en.length-1].e).c;bars+=`<rect x="${x}" y="${96-h}" width="18" height="${h}" rx="6" fill="${c}"/>`;}
+    else bars+=`<rect x="${x}" y="93" width="18" height="3" rx="1.5" fill="#9aa8b8" opacity=".4"/>`;
+    bars+=`<text x="${x+9}" y="112" font-size="9" text-anchor="middle" fill="#8fa0b2">${d.getDate()}</text>`;});
+  const from=new Date();from.setDate(from.getDate()-29);const rec=S.log.filter(x=>x.d>=ymd(from));
+  const cnt={};rec.forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top.length?top[0][1]:1;
+  let h=`<div class="card"><div class="t">Últimos 14 días</div><div class="m">Altura = intensidad media. Color = última emoción del día.</div><svg viewBox="0 0 336 118" width="100%" style="margin-top:10px">${bars}</svg></div>`;
+  h+=`<div class="card"><div class="t">Emociones más frecuentes (30 días)</div>${top.length?top.map(([id,n])=>{const e=getE(id);return `<div style="margin-top:10px;font-size:13px">${e.i} ${e.n} <span class="m">· ${n}</span><div class="bar"><b style="width:${n/mx*100}%;background:${e.c}"></b></div></div>`;}).join(''):'<div class="m" style="margin-top:8px">Aún no hay registros. Empieza en «Hoy».</div>'}</div>`;
+  const last=S.log.slice(-6).reverse();
+  h+=`<div class="card"><div class="t">Últimos registros</div>${last.length?last.map(x=>{const e=getE(x.e);return `<div class="ent">${e.i} <b>${e.n}</b> · ${x.i}/10<small>${x.d} ${x.h}${x.n?' — '+esc(x.n):''}</small></div>`;}).join(''):'<div class="m" style="margin-top:8px">Nada todavía.</div>'}</div>`;
+  $('v-hist').innerHTML=h;}
+
+/* MI PLAN */
+function vPlan(){
+  const P=S.plan,f=(k,l,p)=>`<div class="lab">${l}</div><textarea oninput="S.plan.${k}=this.value;save()" placeholder="${p}">${esc(P[k]||'')}</textarea>`;
+  $('v-plan').innerHTML=`<div class="card"><div class="t">💛 Mi plan de calma</div><div class="m">Escríbelo cuando estés bien, para tenerlo a mano cuando no lo estés.</div>${f('senales','Mis señales de alerta','Ej: me aíslo, me duele el estómago, contesto mal…')}${f('ayuda','Lo que me ayuda','Ej: salir a caminar, música, ducha, respirar…')}${f('personas','Personas a las que puedo escribir','Nombres y teléfonos')}${f('frase','Una frase que me sostiene','Ej: esto pasará, no tengo que poder con todo hoy')}</div>
+  <div class="card"><div class="t">Tus datos</div><div class="m">Se guardan solo en este navegador. Haz copias de vez en cuando.</div><div class="row"><button class="btn2" onclick="backup()">💾 Guardar copia</button><button class="btn2" onclick="$('rf').click()">📥 Restaurar</button><input type="file" id="rf" accept=".json" style="display:none" onchange="restore(this)"></div></div>
+  <div class="card" style="border-left:6px solid #D9644A"><div class="t">Si sientes que no puedes más</div><div class="m" style="color:var(--ink);font-size:13px">En España puedes llamar al <b>024</b> (línea de atención a la conducta suicida, gratuita y 24 h) o al <b>112</b> si hay peligro inmediato. Esta app no sustituye a un profesional.</div></div>`;}
+function backup(){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='autogestion-copia-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia guardada 💾');}catch{toast('No se pudo guardar');}}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.log)||!d.plan)throw 0;if(!confirm('Esto reemplazará tus datos actuales. ¿Continuar?')){inp.value='';return;}S=d;save();vPlan();toast('Datos restaurados ✅');}catch{toast('Archivo no válido');}inp.value='';};r.readAsText(f);}
+
+/* AYUDA CON IA */
+function askAI(id){
+  let tema,extra='';
+  if(id==='pensar'){tema='un pensamiento que me hace daño y quiero reencuadrar';extra=[$('p1'),$('p2'),$('p3')].map(x=>x?x.value.trim():'').filter(Boolean).join(' | ');}
+  else{const e=getE(id);tema='sentir '+e.n.toLowerCase();extra=noteTxt.trim()||(S.log.length?S.log[S.log.length-1].n:'');}
+  const p='Estoy usando mi app de autogestión emocional y me gustaría ayuda con: '+tema+'.'+(extra?' Esto es lo que me pasa: '+extra:' ¿Me haces algunas preguntas para empezar?')+'\n\nAyúdame con pasos pequeños, concretos y con cariño. No quiero sustituir a mi psicóloga, solo que me acompañes ahora.';
+  try{navigator.clipboard&&navigator.clipboard.writeText(p);}catch{}
+  toast('Mensaje copiado 📋 Abriendo Claude…');
+  setTimeout(()=>window.open('https://claude.ai/new?q='+encodeURIComponent(p),'_blank'),700);}
+
+vHoy();
+</script>
+</body>
+</html>
