@@ -418,13 +418,40 @@ function openM(day){mDay=day;document.getElementById("mtitle").textContent="Nota
 function closeModal(){document.getElementById("moverlay").classList.remove("open");mDay=null;}
 function saveModalNote(){if(mDay===null)return;if(!S.challengeLog[mDay])S.challengeLog[mDay]={};S.challengeLog[mDay].note=document.getElementById("mta").value;persist();closeModal();rReto();toast("Nota guardada 📝");}
 
+// ── MI MÍNIMO DIARIO ──────────────────────────────────────────────────────────
+const MINIMO=[
+  ["☀️","Ropa y llaves listas desde la noche","Tu yo de la mañana lo agradece"],
+  ["🌤️","Luz natural 5 minutos","Ventana, balcón o calle"],
+  ["🚪","Salir de casa a una hora fija","5 minutos antes que ayer"],
+  ["⏱️","Una micro-tarea en el trabajo (10 min)","Y anotar un logro del día"],
+  ["💬","Un contacto breve elegido","Marido, madre o una amiga: una línea"],
+  ["🌙","Ducha o lavarme la cara + 15 min de mi novela","Sin culpa"]
+];
+function minDay(){S.minimo=S.minimo||{};const k=today();return S.minimo[k]||(S.minimo[k]={c:[0,0,0,0,0,0],h:""});}
+function minToggle(i){const d=minDay();d.c[i]=d.c[i]?0:1;persist();rArranca();}
+function minSaveH(v){minDay().h=v;persist();}
+function minHtml(){
+  const d=minDay();const n=d.c.filter(Boolean).length;
+  let h=`<div class="stitle">Mi mínimo diario</div><div style="font-size:12px;color:#7a6a64;margin:-4px 0 10px">Con 4 de 6 ya es un buen día.</div>`;
+  MINIMO.forEach((m,i)=>{const on=d.c[i];h+=`<div class="micro${on?" done":""}" onclick="minToggle(${i})"><div class="mcheck">${on?"✓":""}</div><div><div style="font-size:13px;font-weight:600;color:#3d2e2a">${m[0]} ${m[1]}</div><div style="font-size:10px;color:#aaa;margin-top:1px">${m[2]}</div></div></div>`;});
+  const msg=n===0?"Empieza por el primero. Solo ese.":n<4?"Vas sumando. Cada marca cuenta.":"Buen día, Ana. Ya has hecho suficiente. 💚";
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#3d2e2a"><span>${n} de 6 hoy</span><span style="color:#6A9E7A">${msg}</span></div><div style="height:8px;background:#f0e8e4;border-radius:6px;margin:8px 0 12px;overflow:hidden"><div style="height:100%;width:${n/6*100}%;background:#6A9E7A"></div></div>`;
+  h+=`<div style="font-size:11px;font-weight:700;color:#C97B5A;margin-bottom:5px">Hoy hice…</div><input id="min-h" type="text" placeholder="Una cosa, por pequeña que sea" oninput="minSaveH(this.value)" style="width:100%;padding:10px;border:1.5px solid #f0e8e4;border-radius:10px;font-family:inherit;font-size:13px;box-sizing:border-box">`;
+  h+=`<div style="display:flex;gap:5px;margin-top:12px">`;
+  const dn=["D","L","M","X","J","V","S"];
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const e=(S.minimo||{})[ymd(dt)];const c=e?e.c.filter(Boolean).length:0;h+=`<div style="flex:1;text-align:center;font-size:10px;color:#aaa"><div style="height:24px;border-radius:7px;background:${c>=4?"#6A9E7A":c>0?"#CFE3D6":"#f0e8e4"};margin-bottom:3px"></div>${dn[dt.getDay()]}<br>${c}</div>`;}
+  h+=`</div></div><div style="font-size:11px;color:#aaa;text-align:center;margin:-2px 0 14px">Si un día no llegas, no se pierde nada: mañana retomas con el primero.</div>`;
+  return h;
+}
+
 // ── ARRANCA YA ────────────────────────────────────────────────────────────────
 function rArranca(){
   const el=document.getElementById("arranca-c");
   if(aStep===0){
-    let h=`<div class="hero"><div style="font-size:20px;font-weight:800;color:#C97B5A;margin-bottom:5px">⚡ Arranca Ya</div><div style="font-size:12px;color:#7a6a64;line-height:1.6">No necesitas motivación para empezar.<br>Solo un paso ridículamente pequeño.</div></div><div class="stitle">¿Qué está pasando ahora mismo?</div>`;
+    let h=`<div class="hero"><div style="font-size:20px;font-weight:800;color:#C97B5A;margin-bottom:5px">⚡ Arranca Ya</div><div style="font-size:12px;color:#7a6a64;line-height:1.6">No necesitas motivación para empezar.<br>Solo un paso ridículamente pequeño.</div></div>${minHtml()}<div class="stitle">¿Qué está pasando ahora mismo?</div>`;
     ARRANCA_SITS.forEach(s=>{h+=`<div class="opt" onclick="aSelSit('${s.id}')"><div class="opt-icon">${s.icon}</div><div><div class="opt-label">${s.label}</div><div class="opt-sub">${s.sub}</div></div></div>`;});
     el.innerHTML=h;
+    const mh=document.getElementById("min-h");if(mh)mh.value=minDay().h||"";
   } else if(aStep===1){
     const sit=ARRANCA_SITS.find(s=>s.id===aSit);
     let h=`<div class="row-top"><button class="back-btn" onclick="aBack()">←</button><div style="font-size:14px;font-weight:700;color:#3d2e2a">${sit.icon} ${sit.label}</div></div>`;
